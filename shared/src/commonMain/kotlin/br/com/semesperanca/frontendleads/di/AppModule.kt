@@ -9,6 +9,7 @@ import br.com.semesperanca.frontendleads.data.storage.KeyValueStore
 import br.com.semesperanca.frontendleads.data.storage.createKeyValueStore
 import br.com.semesperanca.frontendleads.domain.repository.LeadRepository
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
+import br.com.semesperanca.frontendleads.presentation.auth.LoginViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadsViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertyFormViewModel
@@ -35,6 +36,7 @@ private val presentationModule = module {
     viewModelOf(::TeamsViewModel)
     viewModelOf(::ActivitiesViewModel)
     viewModelOf(::UsersViewModel)
+    viewModelOf(::LoginViewModel)
 }
 
 object AppModules {

@@ -1,14 +1,18 @@
 package br.com.semesperanca.frontendleads.di
 
+import br.com.semesperanca.frontendleads.data.remote.ActivityApi
 import br.com.semesperanca.frontendleads.data.remote.ApiClient
 import br.com.semesperanca.frontendleads.data.remote.LeadApi
+import br.com.semesperanca.frontendleads.data.remote.TeamApi
 import br.com.semesperanca.frontendleads.data.repository.DefaultLeadRepository
 import br.com.semesperanca.frontendleads.data.storage.KeyValueStore
 import br.com.semesperanca.frontendleads.data.storage.createKeyValueStore
 import br.com.semesperanca.frontendleads.domain.repository.LeadRepository
+import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadsViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertyFormViewModel
+import br.com.semesperanca.frontendleads.presentation.teams.TeamsViewModel
 import br.com.semesperanca.frontendleads.presentation.users.UsersViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
@@ -19,6 +23,8 @@ private val dataModule = module {
     single<KeyValueStore> { createKeyValueStore() }
     single { ApiClient() }
     single { LeadApi(get()) }
+    single { TeamApi(get()) }
+    single { ActivityApi(get()) }
     single<LeadRepository> { DefaultLeadRepository(get()) }
 }
 
@@ -26,6 +32,8 @@ private val presentationModule = module {
     viewModelOf(::LeadsViewModel)
     viewModelOf(::LeadDetailViewModel)
     viewModelOf(::PropertyFormViewModel)
+    viewModelOf(::TeamsViewModel)
+    viewModelOf(::ActivitiesViewModel)
     viewModelOf(::UsersViewModel)
 }
 

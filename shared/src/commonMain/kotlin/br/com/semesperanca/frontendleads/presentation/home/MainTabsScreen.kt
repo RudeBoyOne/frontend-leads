@@ -14,9 +14,22 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Apartment
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,10 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.com.semesperanca.frontendleads.presentation.auth.LoginViewModel
 import br.com.semesperanca.frontendleads.presentation.leads.LeadDetailScreen
 import br.com.semesperanca.frontendleads.presentation.leads.LeadUi
 import br.com.semesperanca.frontendleads.presentation.leads.LeadsListScreen
@@ -35,22 +50,14 @@ import br.com.semesperanca.frontendleads.presentation.leads.LeadsViewModel
 import br.com.semesperanca.frontendleads.presentation.properties.PropertiesScreen
 import br.com.semesperanca.frontendleads.presentation.ui.AppColors
 import br.com.semesperanca.frontendleads.presentation.users.UsersScreen
-import br.com.semesperanca.frontendleads.resources.Res
-import br.com.semesperanca.frontendleads.resources.apartment
-import br.com.semesperanca.frontendleads.resources.calendar_month
-import br.com.semesperanca.frontendleads.resources.groups
-import br.com.semesperanca.frontendleads.resources.list
-import br.com.semesperanca.frontendleads.resources.manage_accounts
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private enum class MainTab(val label: String, val icon: DrawableResource) {
-    LEADS("Leads", Res.drawable.list),
-    EQUIPES("Equipes", Res.drawable.groups),
-    ATIVIDADES("Atividades", Res.drawable.calendar_month),
-    IMOVEIS("Imóveis", Res.drawable.apartment),
-    USUARIOS("Usuários", Res.drawable.manage_accounts),
+private enum class MainTab(val label: String, val icon: ImageVector) {
+    LEADS("Leads", Icons.AutoMirrored.Filled.List),
+    EQUIPES("Equipes", Icons.Filled.Groups),
+    ATIVIDADES("Atividades", Icons.Filled.CalendarMonth),
+    IMOVEIS("Imóveis", Icons.Filled.Apartment),
+    USUARIOS("Usuários", Icons.Filled.ManageAccounts),
 }
 
 @Composable
@@ -58,6 +65,8 @@ fun MainTabsScreen() {
     var selectedTab by remember { mutableStateOf(MainTab.LEADS) }
     var leadDetail by remember { mutableStateOf<LeadUi?>(null) }
     val leadsViewModel: LeadsViewModel = koinViewModel()
+    val loginViewModel: LoginViewModel = koinViewModel()
+    var showLogoutDialog by remember { mutableStateOf(false) }
 
     if (leadDetail != null) {
         LeadDetailScreen(
@@ -76,7 +85,7 @@ fun MainTabsScreen() {
     }
 
     Column(modifier = Modifier.fillMaxSize().background(AppColors.Gray50)) {
-        Header()
+        Header(onLogoutClick = { showLogoutDialog = true })
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (selectedTab) {
                 MainTab.LEADS -> LeadsListScreen(
@@ -120,10 +129,42 @@ fun MainTabsScreen() {
             }
         }
     }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = {
+                Text(text = "Sair", color = AppColors.Gray900, fontWeight = FontWeight.SemiBold)
+            },
+            text = {
+                Text(text = "Tem certeza que deseja sair?", color = AppColors.Gray700)
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLogoutDialog = false
+                        loginViewModel.logout()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AppColors.Red600,
+                        contentColor = AppColors.White,
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                ) {
+                    Text("Sair")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Cancelar", color = AppColors.Gray700)
+                }
+            },
+        )
+    }
 }
 
 @Composable
-private fun Header() {
+private fun Header(onLogoutClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -137,13 +178,21 @@ private fun Header() {
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
         )
+        Spacer(modifier = Modifier.weight(1f))
+        IconButton(onClick = onLogoutClick) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Logout,
+                contentDescription = "Sair",
+                tint = AppColors.Gray700,
+            )
+        }
     }
 }
 
 @Composable
 private fun TabBarItem(
     title: String,
-    icon: DrawableResource,
+    icon: ImageVector,
     selected: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
@@ -158,7 +207,7 @@ private fun TabBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            painter = painterResource(icon),
+            imageVector = icon,
             contentDescription = title,
             tint = if (selected) AppColors.Emerald600 else AppColors.Gray500,
             modifier = Modifier.size(22.dp),
@@ -197,3 +246,4 @@ private fun TabPlaceholder(title: String, message: String) {
         )
     }
 }
+

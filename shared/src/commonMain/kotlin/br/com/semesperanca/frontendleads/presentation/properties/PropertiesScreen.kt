@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -92,10 +91,6 @@ fun PropertiesScreen() {
                 contentDescription = when (selectedTab) {
                     PropertiesTab.IMOVEIS -> "Novo imóvel"
                     PropertiesTab.SENSORES -> "Associar dispositivo"
-                },
-                icon = when (selectedTab) {
-                    PropertiesTab.IMOVEIS -> Icons.Filled.Add
-                    PropertiesTab.SENSORES -> Icons.Filled.Sensors
                 },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
             )

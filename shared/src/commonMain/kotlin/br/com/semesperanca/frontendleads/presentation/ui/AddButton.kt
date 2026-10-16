@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -27,7 +26,6 @@ fun AddButton(
     modifier: Modifier = Modifier,
     size: Int = 52,
     contentDescription: String = "Adicionar",
-    icon: ImageVector = Icons.Filled.Add,
 ) {
     Box(
         modifier = modifier

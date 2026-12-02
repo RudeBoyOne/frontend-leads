@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.com.semesperanca.frontendleads.data.dto.ManagerDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
 import br.com.semesperanca.frontendleads.presentation.ui.AddButton
 import br.com.semesperanca.frontendleads.presentation.ui.AppColors
@@ -58,6 +59,7 @@ fun TeamsScreen() {
         TeamFormScreen(
             isEditing = editing != null,
             values = formValues,
+            managers = state.managers,
             onValueChange = { k, v -> formValues[k] = v },
             isLoading = state.isLoading,
             error = state.error,
@@ -175,6 +177,7 @@ private fun TeamCard(team: TeamDto, onEdit: () -> Unit, onDelete: () -> Unit) {
 private fun TeamFormScreen(
     isEditing: Boolean,
     values: Map<String, String>,
+    managers: List<ManagerDto>,
     onValueChange: (String, String) -> Unit,
     isLoading: Boolean,
     error: String?,
@@ -204,11 +207,11 @@ private fun TeamFormScreen(
             )
         }
         DynamicForm(
-            fields = teamFormFields,
+            fields = teamFormFields(managers),
             values = values,
             onValueChange = onValueChange,
             onSubmit = onSubmit,
-            onClear = { teamFormFields.forEach { onValueChange(it.key, "") } },
+            onClear = { teamFormFields(managers).forEach { onValueChange(it.key, "") } },
             submitLabel = if (isEditing) "Gravar" else "Gravar",
             isLoading = isLoading,
             errorMessage = error,

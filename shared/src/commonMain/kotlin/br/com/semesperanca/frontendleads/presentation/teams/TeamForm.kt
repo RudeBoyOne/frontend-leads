@@ -1,13 +1,21 @@
 package br.com.semesperanca.frontendleads.presentation.teams
 
 import br.com.semesperanca.frontendleads.data.dto.CreateTeamRequestDto
+import br.com.semesperanca.frontendleads.data.dto.ManagerDto
 import br.com.semesperanca.frontendleads.data.dto.TeamDto
 import br.com.semesperanca.frontendleads.data.dto.UpdateTeamRequestDto
 import br.com.semesperanca.frontendleads.presentation.ui.form.FormField
 import br.com.semesperanca.frontendleads.presentation.ui.form.FormFieldType
+import br.com.semesperanca.frontendleads.presentation.ui.form.FormOption
 
-val teamFormFields: List<FormField> = listOf(
-    FormField(key = "managerId", label = "ID do Gerente", required = true),
+fun teamFormFields(managers: List<ManagerDto>): List<FormField> = listOf(
+    FormField(
+        key = "managerId",
+        label = "Gerente",
+        required = true,
+        type = FormFieldType.DROPDOWN,
+        options = managers.map { FormOption(value = it.id ?: "", label = it.name ?: it.email ?: "Sem nome") },
+    ),
     FormField(key = "name", label = "Nome do Time", required = true, maxLength = 100),
     FormField(key = "description", label = "Descrição", type = FormFieldType.MULTILINE, maxLength = 255),
     FormField(key = "maxAgents", label = "Máx. Corretores", type = FormFieldType.INTEGER),

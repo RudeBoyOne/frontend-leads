@@ -3,6 +3,7 @@ package br.com.semesperanca.frontendleads.di
 import br.com.semesperanca.frontendleads.data.remote.ActivityApi
 import br.com.semesperanca.frontendleads.data.remote.ApiClient
 import br.com.semesperanca.frontendleads.data.remote.LeadApi
+import br.com.semesperanca.frontendleads.data.remote.ManagerApi
 import br.com.semesperanca.frontendleads.data.remote.TeamApi
 import br.com.semesperanca.frontendleads.data.repository.DefaultLeadRepository
 import br.com.semesperanca.frontendleads.data.storage.KeyValueStore
@@ -26,6 +27,7 @@ private val dataModule = module {
     single { LeadApi(get()) }
     single { TeamApi(get()) }
     single { ActivityApi(get()) }
+    single { ManagerApi(get()) }
     single<LeadRepository> { DefaultLeadRepository(get()) }
 }
 

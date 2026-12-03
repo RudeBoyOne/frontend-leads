@@ -27,5 +27,5 @@ data class UpdateRealEstateAgencyRequestDto(
     val cnpj: String,
     val email: String,
     val phone: String? = null,
-    val active: Boolean = true,
+    val active: Boolean,
 )

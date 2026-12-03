@@ -3,10 +3,8 @@ package br.com.semesperanca.frontendleads.presentation.activities
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.semesperanca.frontendleads.data.dto.ActivityDto
-import br.com.semesperanca.frontendleads.data.dto.CreateActivityRequestDto
 import br.com.semesperanca.frontendleads.data.dto.LeadDto
 import br.com.semesperanca.frontendleads.data.dto.PropertyDto
-import br.com.semesperanca.frontendleads.data.dto.UpdateActivityRequestDto
 import br.com.semesperanca.frontendleads.data.remote.ActivityApi
 import br.com.semesperanca.frontendleads.data.remote.ApiResult
 import br.com.semesperanca.frontendleads.data.remote.LeadApi
@@ -31,7 +29,6 @@ class ActivitiesViewModel(
     private val leadApi: LeadApi,
     private val propertyApi: PropertyApi,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(ActivitiesUiState())
     val uiState: StateFlow<ActivitiesUiState> = _uiState.asStateFlow()
 
@@ -44,7 +41,10 @@ class ActivitiesViewModel(
     fun loadLeads() {
         viewModelScope.launch {
             when (val result = leadApi.searchLeads(LeadFilters(size = 100))) {
-                is ApiResult.Success -> _uiState.value = _uiState.value.copy(leads = result.data.content)
+                is ApiResult.Success -> {
+                    _uiState.value = _uiState.value.copy(leads = result.data.content)
+                }
+
                 is ApiResult.Error -> {} // Silent fail for dropdowns
             }
         }
@@ -53,7 +53,10 @@ class ActivitiesViewModel(
     fun loadProperties() {
         viewModelScope.launch {
             when (val result = propertyApi.findAll(size = 100)) {
-                is ApiResult.Success -> _uiState.value = _uiState.value.copy(properties = result.data.content)
+                is ApiResult.Success -> {
+                    _uiState.value = _uiState.value.copy(properties = result.data.content)
+                }
+
                 is ApiResult.Error -> {} // Silent fail for dropdowns
             }
         }
@@ -63,49 +66,83 @@ class ActivitiesViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             when (val result = api.findAll(search = search)) {
-                is ApiResult.Success -> _uiState.value = _uiState.value.copy(
-                    activities = result.data.content,
-                    isLoading = false,
-                )
-                is ApiResult.Error -> _uiState.value = _uiState.value.copy(
-                    isLoading = false, error = result.message,
-                )
+                is ApiResult.Success -> {
+                    _uiState.value =
+                        _uiState.value.copy(
+                            activities = result.data.content,
+                            isLoading = false,
+                        )
+                }
+
+                is ApiResult.Error -> {
+                    _uiState.value =
+                        _uiState.value.copy(
+                            isLoading = false,
+                            error = result.message,
+                        )
+                }
             }
         }
     }
 
-    fun create(request: CreateActivityRequestDto) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            when (val result = api.create(request)) {
-                is ApiResult.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        successMessage = "Atividade criada com sucesso!",
-                    )
-                    loadActivities()
-                }
-                is ApiResult.Error -> _uiState.value = _uiState.value.copy(
-                    isLoading = false, error = result.message,
-                )
-            }
+    fun create(
+        values: Map<String, String>,
+        onSuccess: () -> Unit,
+    ) {
+        validateActivityForm(values)?.let { message ->
+            _uiState.value = _uiState.value.copy(error = message)
+            return
+        }
+        submit(
+            successMessage = "Atividade criada com sucesso!",
+            onSuccess = onSuccess,
+        ) {
+            api.create(toCreateActivityRequest(values))
         }
     }
 
-    fun update(id: String, request: UpdateActivityRequestDto) {
+    fun update(
+        id: String,
+        values: Map<String, String>,
+        onSuccess: () -> Unit,
+    ) {
+        validateActivityForm(values)?.let { message ->
+            _uiState.value = _uiState.value.copy(error = message)
+            return
+        }
+        submit(
+            successMessage = "Atividade atualizada com sucesso!",
+            onSuccess = onSuccess,
+        ) {
+            api.update(id, toUpdateActivityRequest(values))
+        }
+    }
+
+    private fun submit(
+        successMessage: String,
+        onSuccess: () -> Unit,
+        call: suspend () -> ApiResult<ActivityDto>,
+    ) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            when (val result = api.update(id, request)) {
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            when (val result = call()) {
                 is ApiResult.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        successMessage = "Atividade atualizada com sucesso!",
-                    )
+                    _uiState.value =
+                        _uiState.value.copy(
+                            isLoading = false,
+                            successMessage = successMessage,
+                        )
                     loadActivities()
+                    onSuccess()
                 }
-                is ApiResult.Error -> _uiState.value = _uiState.value.copy(
-                    isLoading = false, error = result.message,
-                )
+
+                is ApiResult.Error -> {
+                    _uiState.value =
+                        _uiState.value.copy(
+                            isLoading = false,
+                            error = result.message,
+                        )
+                }
             }
         }
     }
@@ -115,14 +152,21 @@ class ActivitiesViewModel(
             _uiState.value = _uiState.value.copy(isLoading = true)
             when (val result = api.delete(id)) {
                 is ApiResult.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false, successMessage = "Atividade removida.",
-                    )
+                    _uiState.value =
+                        _uiState.value.copy(
+                            isLoading = false,
+                            successMessage = "Atividade removida.",
+                        )
                     loadActivities()
                 }
-                is ApiResult.Error -> _uiState.value = _uiState.value.copy(
-                    isLoading = false, error = result.message,
-                )
+
+                is ApiResult.Error -> {
+                    _uiState.value =
+                        _uiState.value.copy(
+                            isLoading = false,
+                            error = result.message,
+                        )
+                }
             }
         }
     }

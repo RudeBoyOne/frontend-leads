@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.entryProvider
@@ -19,8 +18,6 @@ import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesScree
 import br.com.semesperanca.frontendleads.presentation.activities.ActivitiesViewModel
 import br.com.semesperanca.frontendleads.presentation.activities.ActivityFormScreen
 import br.com.semesperanca.frontendleads.presentation.activities.activityFormDefaults
-import br.com.semesperanca.frontendleads.presentation.activities.toCreateActivityRequest
-import br.com.semesperanca.frontendleads.presentation.activities.toUpdateActivityRequest
 import br.com.semesperanca.frontendleads.presentation.agencies.AgenciesTabScreen
 import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyFormScreen
 import br.com.semesperanca.frontendleads.presentation.agencies.RealEstateAgencyViewModel
@@ -230,16 +227,18 @@ fun AppNavigation() {
                             values = values,
                             leads = state.leads,
                             properties = state.properties,
-                            onValueChange = { k, v -> values[k] = v },
+                            onValueChange = { k, v ->
+                                values[k] = v
+                                viewModel.clearMessages()
+                            },
                             isLoading = state.isLoading,
                             error = state.error,
                             onSubmit = {
                                 if (key.id != null) {
-                                    viewModel.update(key.id, toUpdateActivityRequest(values))
+                                    viewModel.update(key.id, values) { navigator.goBack() }
                                 } else {
-                                    viewModel.create(toCreateActivityRequest(values))
+                                    viewModel.create(values) { navigator.goBack() }
                                 }
-                                navigator.goBack()
                             },
                             onDismiss = { navigator.goBack() },
                         )
